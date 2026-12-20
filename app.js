@@ -200,7 +200,10 @@ function savedPlaces() {
 function refreshSaved() {
   const places = savedPlaces();
   $('saved-row').hidden = !places.length;
-  $('saved').replaceChildren(...places.map(place => { const option = document.createElement('option'); option.value = place; option.textContent = place; return option; }));
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Choose a saved place';
+  $('saved').replaceChildren(placeholder, ...places.map(place => { const option = document.createElement('option'); option.value = place; option.textContent = place; return option; }));
 }
 function writeSaved(places) {
   try { localStorage.setItem('saferoute-places', JSON.stringify(places)); refreshSaved(); } catch { message('Saved places are unavailable in this browser.'); }
@@ -216,8 +219,8 @@ $('track').addEventListener('click', toggleTracking);
 $('follow').addEventListener('click', () => { following = !following; $('follow').setAttribute('aria-pressed', String(following)); $('follow').querySelector('span').textContent = following ? 'Following' : 'Follow paused'; if (following && currentPosition) map.panTo(currentPosition); });
 $('theme').addEventListener('click', () => { if (!map) return; dark = !dark; map.setOptions({ styles: dark ? darkStyle : [] }); $('theme').setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} map`); });
 $('save-place').addEventListener('click', () => { const place = $('destination').value.trim(); if (!place) { message('Enter a destination to save.'); return; } writeSaved([...new Set([...savedPlaces(), place])]); message('Destination saved on this device.'); });
-$('saved').addEventListener('change', () => { $('destination').value = $('saved').value; });
-$('remove-place').addEventListener('click', () => writeSaved(savedPlaces().filter(place => place !== $('saved').value)));
+$('saved').addEventListener('change', () => { if ($('saved').value) $('destination').value = $('saved').value; });
+$('remove-place').addEventListener('click', () => { if ($('saved').value) writeSaved(savedPlaces().filter(place => place !== $('saved').value)); });
 window.addEventListener('offline', () => message('You are offline. Reconnect to update routes.'));
 window.addEventListener('online', () => message('Connection restored.'));
 setInterval(() => {
