@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f7">
+  <title>SafeRoute — find your way, safely</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/config.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="SafeRoute home"><span class="brand-mark">✳</span><span>safe<span class="brand-accent">route</span></span></a>
+    <span class="header-note"><span class="status-dot"></span> A little more peace of mind, on the way.</span>
+    <span class="header-tag">YOUR JOURNEY, YOUR CHOICE</span>
+  </header>
+  <main class="layout">
+    <section class="sidebar" aria-label="Plan your journey">
+      <div class="intro">
+        <div class="eyebrow"><span>✦</span> A SMARTER WAY TO GET THERE</div>
+        <h1>Go your way.<br><em>Feel good</em> getting there.</h1>
+        <p>Find a route that feels right for you, whether you're in a hurry or taking the safer road.</p>
+      </div>
+      <form id="route-form" class="search-card">
+        <div class="card-heading"><div><span class="section-kicker">LET'S GET GOING</span><h2>Plan your route</h2></div><span class="heading-icon" aria-hidden="true">↗</span></div>
+        <div class="location-fields">
+          <label for="origin">Starting point</label>
+          <div class="input-wrap"><span class="location-icon origin-icon" aria-hidden="true"></span><input id="origin" placeholder="Where are you starting?" autocomplete="off" required><button id="locate" class="icon-button locate-button" type="button" aria-label="Use my location" title="Use my location">⌖</button></div>
+          <label for="destination">Destination</label>
+          <div class="input-wrap"><span class="location-icon destination-icon" aria-hidden="true"></span><input id="destination" placeholder="Where are you headed?" autocomplete="off" required><button id="save-place" class="icon-button" type="button" aria-label="Save destination" title="Save destination">☆</button></div>
+        </div>
+        <div class="form-row"><label for="mode">Travel mode</label><select id="mode"><option value="DRIVING">🚗 &nbsp; Driving</option><option value="WALKING">🚶 &nbsp; Walking</option><option value="BICYCLING">🚲 &nbsp; Biking</option><option value="TRANSIT">🚌 &nbsp; Transit</option></select></div>
+        <div id="saved-row" class="form-row" hidden><label for="saved">Saved places</label><div class="saved-controls"><select id="saved" aria-label="Choose saved destination"></select><button id="remove-place" type="button" class="text-button" aria-label="Remove saved destination">Remove</button></div></div>
+        <button class="primary-button" type="submit"><span>Find my routes</span><span aria-hidden="true">→</span></button>
+      </form>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+      <section id="results" class="results" hidden aria-labelledby="results-title">
+        <div class="results-heading"><div><span class="section-kicker">PICK WHAT MATTERS</span><h2 id="results-title">Your route options</h2></div><span class="result-count">UP TO 3 OPTIONS</span></div>
+        <div id="route-options" class="route-options" role="group" aria-label="Route preference"></div>
+        <div class="breakdown"><div class="breakdown-title"><span>✧</span><h3>Safety breakdown</h3><span id="score-badge" class="score-badge"></span></div><p>An estimate based on available route details, not a guarantee.</p><div id="score-details"></div></div>
+        <section class="directions" aria-labelledby="directions-title"><div class="directions-header"><h3 id="directions-title">Turn-by-turn</h3><label class="switch-label"><input id="voice" type="checkbox"> Voice</label></div><ol id="steps"></ol></section>
+      </section>
+      <div class="privacy-note"><span aria-hidden="true">♧</span><p><strong>Your privacy matters.</strong> Location is processed in your browser; route requests are sent to Google.</p></div>
+    </section>
+    <section class="map-area" aria-label="Route map">
+      <div id="map" aria-label="Map showing route alternatives"></div>
+      <div class="map-top"><div class="map-label"><span>✳</span> YOUR JOURNEY, MAPPED</div><button id="theme" class="map-button" type="button" aria-label="Switch to dark map">◐ <span>Map style</span></button></div>
+      <div id="map-empty" class="map-empty"><span class="empty-icon">⌁</span><strong>Every good journey starts somewhere.</strong><span>Enter your destination to see your routes here.</span></div>
+      <div class="map-controls"><button id="track" class="map-button track-button" type="button">◎ <span>Start live tracking</span></button><button id="follow" class="map-button" type="button" aria-pressed="true" disabled>⌖ <span>Following</span></button></div>
+      <div class="map-caption"><span>✦</span> A better way from A to B <span class="caption-divider">|</span> Made for the journey</div>
+    </section>
+  </main>
+  <dialog id="consent"><form method="dialog"><div class="consent-icon">◎</div><h2>Your location, your choice.</h2><p>SafeRoute uses your location in this browser to find your position and, if you start tracking, update your route. Google receives route requests to provide directions. We don’t store your location on our server. You can stop tracking at any time.</p><div class="dialog-actions"><button value="cancel" class="secondary-button">Not now</button><button value="allow" class="primary-button">Allow location</button></div></form></dialog>
+</body>
+</html>
