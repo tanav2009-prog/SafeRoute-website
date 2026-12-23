@@ -6,11 +6,11 @@ let map, directions, currentPosition, locationMarker, accuracyCircle, watchId = 
 let routes = [], choices = {}, selected = 'balanced', lines = [], markers = [], stepIndex = 0;
 let following = true, dark = false, offRouteCount = 0, lastReroute = 0, requestId = 0, loading = false;
 const darkStyle = [
-  { elementType: 'geometry', stylers: [{ color: '#243c35' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#aac3b5' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#243c35' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#496257' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#192f2c' }] }
+  { elementType: 'geometry', stylers: [{ color: '#192744' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#bdcde9' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#192744' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#40547a' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0c1730' }] }
 ];
 const message = text => { $('message').textContent = text; };
 const textOnly = html => { const el = document.createElement('div'); el.innerHTML = html || ''; return el.textContent; };
@@ -28,8 +28,12 @@ function initMap() {
 
 window.gm_authFailure = () => message('Google Maps authentication failed. Check your API key, enabled APIs, billing, and referrer restrictions.');
 const key = window.SAFEROUTE_CONFIG?.mapsKey;
-if (!key || key === 'your_browser_restricted_key') {
-  message('Add your Google Maps API key to .env and restart the server to use the map.');
+const externalMaps = !key || key === "your_browser_restricted_key";
+if (externalMaps) {
+  document.querySelector('#route-form [type=submit] span').textContent = 'Open in Google Maps';
+  for (const id of ['theme', 'track', 'follow', 'locate']) $(id).hidden = true;
+  $('map-empty').querySelector('strong').textContent = 'Directions in Google Maps';
+  $('map-empty').lastElementChild.textContent = 'Enter both locations to open directions in a new tab. In-app route comparisons need a Maps API key.';
 } else {
   window.initSafeRoute = initMap;
   const script = document.createElement('script');
@@ -105,7 +109,7 @@ function renderRoutes(fit = false) {
   markers.forEach(marker => marker.setMap(null)); markers = [];
   routes.forEach(candidate => {
     const active = candidate === route;
-    const line = new google.maps.Polyline({ map, path: candidate.overview_path, strokeColor: active ? '#26795c' : '#a9bcb0', strokeOpacity: active ? 0.95 : 0.7, strokeWeight: active ? 7 : 5, zIndex: active ? 2 : 1 });
+    const line = new google.maps.Polyline({ map, path: candidate.overview_path, strokeColor: active ? '#2456db' : '#889ab9', strokeOpacity: active ? 0.95 : 0.7, strokeWeight: active ? 7 : 5, zIndex: active ? 2 : 1 });
     line.addListener('click', () => {
       const preference = Object.keys(choices).find(name => choices[name] === candidate);
       if (preference) { selected = preference; stepIndex = 0; renderRoutes(); }
@@ -170,10 +174,10 @@ async function toggleTracking() {
 function updatePosition(position) {
   const { latitude, longitude, accuracy, heading } = position.coords;
   currentPosition = { lat: latitude, lng: longitude };
-  const icon = { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 6, fillColor: '#26795c', fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2, rotation: Number.isFinite(heading) ? heading : 0 };
+  const icon = { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 6, fillColor: '#2456db', fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2, rotation: Number.isFinite(heading) ? heading : 0 };
   if (!locationMarker) locationMarker = new google.maps.Marker({ map, position: currentPosition, icon, title: 'Your location' });
   else { locationMarker.setPosition(currentPosition); locationMarker.setIcon(icon); }
-  if (!accuracyCircle) accuracyCircle = new google.maps.Circle({ map, center: currentPosition, radius: accuracy, fillColor: '#4d9d77', fillOpacity: 0.15, strokeColor: '#4d9d77', strokeOpacity: 0.4, strokeWeight: 1 });
+  if (!accuracyCircle) accuracyCircle = new google.maps.Circle({ map, center: currentPosition, radius: accuracy, fillColor: '#2456db', fillOpacity: 0.15, strokeColor: '#2456db', strokeOpacity: 0.4, strokeWeight: 1 });
   else { accuracyCircle.setCenter(currentPosition); accuracyCircle.setRadius(accuracy); }
   if (following) map.panTo(currentPosition);
   const route = choices[selected];
@@ -211,6 +215,15 @@ function writeSaved(places) {
 $('route-form').addEventListener('submit', event => {
   event.preventDefault();
   const origin = $('origin').value.trim();
+  if (externalMaps) {
+    const destination = $('destination').value.trim();
+    if (!origin || !destination) return message('Enter both locations.');
+    const params = new URLSearchParams({
+      api: '1', origin, destination, travelmode: $('mode').value.toLowerCase()
+    });
+    window.open('https://www.google.com/maps/dir/?' + params, '_blank', 'noopener,noreferrer');
+    return;
+  }
   const currentLabel = currentPosition && `${currentPosition.lat}, ${currentPosition.lng}`;
   requestRoutes(origin === currentLabel ? currentPosition : origin);
 });
